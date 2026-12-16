@@ -1,6 +1,6 @@
 # AI Resume Analyzer
 
-> ### 🚀 **Live app: [https://ai-resume-analyzer-vtdd.onrender.com](https://ai-resume-analyzer-vtdd.onrender.com)**
+> ###  **Live app: [https://ai-resume-analyzer-vtdd.onrender.com](https://ai-resume-analyzer-vtdd.onrender.com)**
 >
 > **Try it now — upload a resume and get a score out of 100 in seconds.**
 

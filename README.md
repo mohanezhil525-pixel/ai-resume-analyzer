@@ -1,5 +1,9 @@
 # AI Resume Analyzer
 
+> ### 🚀 **Live app: [https://ai-resume-analyzer-vtdd.onrender.com](https://ai-resume-analyzer-vtdd.onrender.com)**
+>
+> **Try it now — upload a resume and get a score out of 100 in seconds.**
+
 A Flask web app that reads a PDF or DOCX resume, extracts its text, and gives rule-based feedback. Users get a 100-point score, a breakdown of where every point came from, detected skills, missing skills for a pasted job description, improvement suggestions, saved history, and a downloadable PDF report.
 
 The score is a transparent checklist. It does **not** predict hiring decisions.

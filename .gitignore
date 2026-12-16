@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Local data
+uploads/*
+!uploads/.gitkeep
+database/*.db
+database/*.db-*
+database/*.sqlite
+database/*.sqlite3
+
+# Local tooling and attachments
+.cloud-attachments/
+.freebuff/
+
+# Editors and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

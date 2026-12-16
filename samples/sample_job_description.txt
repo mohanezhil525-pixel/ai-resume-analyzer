@@ -1,0 +1,25 @@
+Junior Data Analyst
+BrightPath Analytics | Bengaluru (Hybrid)
+
+About the role
+We are looking for an early-career data analyst who enjoys turning raw data into clear, useful insights. You will work with senior analysts and business teams to build reports, clean data, and answer practical questions with numbers.
+
+Responsibilities
+- Clean and prepare data from spreadsheets, databases, and internal tools.
+- Write SQL queries and Python scripts to analyze customer and sales data.
+- Build clear dashboards and reports in Power BI or Tableau.
+- Explain findings to non-technical teammates through presentations and written notes.
+- Work with the data team to document data models and reporting logic.
+
+Requirements
+- Bachelor's degree in Computer Science, Statistics, Economics, or a related field.
+- Hands-on practice with Python, SQL, and Microsoft Excel.
+- Working knowledge of Power BI or Tableau for data visualization.
+- Familiarity with Pandas and basic statistics.
+- Understanding of machine learning concepts is a plus.
+- Experience with Git and collaborative team workflows.
+- Strong problem-solving, communication, teamwork, and attention to detail.
+
+Nice to have
+- Exposure to data modeling and cloud platforms such as AWS.
+- Portfolio or GitHub projects that show real analysis work.

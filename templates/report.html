@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resume Analysis Report — AI Resume Analyzer</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <style>
+    :root {
+      --navy: #0b2142;
+      --navy-light: #123a6b;
+      --blue: #1d4ed8;
+      --ink: #16233b;
+      --muted: #5b6b82;
+      --line: #dce5f0;
+      --soft: #f4f7fb;
+      --green: #047857;
+      --amber: #b45309;
+      --red: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #eef3fa;
+      color: var(--ink);
+      font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.55;
+    }
+    .sheet {
+      width: min(100%, 860px);
+      margin: 28px auto;
+      padding: 40px 44px;
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 18px 45px rgba(11, 33, 66, 0.12);
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-bottom: 22px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--navy);
+      font: inherit;
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn-primary {
+      border-color: var(--blue);
+      background: var(--blue);
+      color: #fff;
+    }
+    .eyebrow {
+      margin: 0;
+      color: var(--blue);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 4px 0 6px;
+      color: var(--navy);
+      font-size: 2rem;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+    .subtitle { margin: 0; color: var(--muted); font-size: 0.88rem; }
+    .rule { height: 2px; margin: 18px 0 22px; background: var(--navy); border: 0; }
+    h2 {
+      margin: 26px 0 10px;
+      color: var(--navy);
+      font-size: 1.15rem;
+    }
+    h3 { margin: 16px 0 6px; color: var(--navy); font-size: 0.98rem; }
+    p { margin: 0 0 8px; }
+    .cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .card {
+      padding: 18px 20px;
+      border-radius: 12px;
+      background: var(--navy);
+      color: #fff;
+    }
+    .card.alt { background: var(--navy-light); }
+    .big { font-size: 2.1rem; font-weight: 800; line-height: 1.1; }
+    .big small { font-size: 0.95rem; font-weight: 600; color: #cfe0ff; }
+    .card-title { margin-top: 4px; font-weight: 700; }
+    .card-text { color: #dce9ff; font-size: 0.86rem; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 0.9rem;
+    }
+    th {
+      padding: 8px 10px;
+      background: #e9f0fb;
+      color: var(--muted);
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      text-align: left;
+      text-transform: uppercase;
+    }
+    td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+    .num { white-space: nowrap; font-weight: 700; color: var(--navy); }
+    .total-row td { background: var(--soft); border-bottom: 0; font-weight: 700; }
+    .pass { color: var(--green); font-weight: 700; }
+    .partial { color: var(--amber); font-weight: 700; }
+    .miss { color: var(--red); font-weight: 700; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
+    .chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      font-size: 0.82rem;
+    }
+    .suggestion {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .suggestion:last-child { border-bottom: 0; }
+    .suggestion-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+    .suggestion-title { margin: 0; color: var(--navy); font-size: 0.98rem; font-weight: 700; }
+    .tag {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--muted);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .tag-high { color: var(--red); }
+    .tag-medium { color: var(--amber); }
+    .tag-low { color: var(--blue); }
+    .suggestion p { margin: 4px 0 0; color: #33415a; font-size: 0.9rem; }
+    .notice {
+      margin-top: 22px;
+      padding: 12px 16px;
+      border: 1px solid #c9dbf5;
+      border-radius: 10px;
+      background: #eef4ff;
+      font-size: 0.86rem;
+    }
+    pre {
+      margin: 8px 0 0;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--soft);
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.78rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .empty { color: var(--muted); font-style: italic; }
+    .not-found { padding: 30px 0; text-align: center; }
+    @media (max-width: 640px) {
+      .sheet { margin: 0; padding: 24px 18px; border-radius: 0; }
+      .cards { grid-template-columns: 1fr; }
+    }
+    @media print {
+      body { background: #fff; font-size: 11pt; }
+      .sheet { width: auto; margin: 0; padding: 0; border-radius: 0; box-shadow: none; }
+      .toolbar { display: none; }
+      .card, th, .tag, .notice, pre, td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      h2, h3, .suggestion { break-inside: avoid; }
+      tr { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <main class="sheet">
+    <div class="toolbar">
+      <a class="btn" href="/dashboard{% if analysis %}?id={{ analysis.id }}{% endif %}">Back to dashboard</a>
+      {% if analysis %}
+      <a class="btn" href="/api/analysis/{{ analysis.id }}/report.pdf" download>Download PDF file</a>
+      <button class="btn btn-primary" type="button" onclick="window.print()">Print / Save as PDF</button>
+      {% endif %}
+    </div>
+
+    {% if not analysis %}
+    <div class="not-found">
+      <h1>Report not found</h1>
+      <p class="subtitle">This analysis may have been deleted. Go back to the dashboard to pick another one.</p>
+    </div>
+    {% else %}
+    {% set score = analysis.score or {} %}
+    {% set total = score.total or 0 %}
+    {% set job = analysis.job_match or {} %}
+
+    <p class="eyebrow">AI Resume Analyzer</p>
+    <h1>Resume Analysis Report</h1>
+    <p class="subtitle">{{ analysis.filename }} · Generated {{ analysis.created_at_display or analysis.created_at }}</p>
+    <hr class="rule">
+
+    <div class="cards">
+      <section class="card">
+        <div class="big">{{ total }}<small> / 100</small></div>
+        <div class="card-title">{{ score.label or "Needs work" }}</div>
+        <div class="card-text">{{ score.summary or "" }}</div>
+      </section>
+      <section class="card alt">
+        {% if job.provided and job.method and job.method != "none" %}
+        <div class="big">{{ job.compatibility or 0 }}%</div>
+        <div class="card-title">Job compatibility</div>
+        <div class="card-text">{{ job.matched_count or 0 }} of {{ job.required_count or 0 }} recognized {{ "key terms" if job.method == "keywords" else "skills" }} found in your resume.</div>
+        {% else %}
+        <div class="big">Not checked</div>
+        <div class="card-title">Job match not checked</div>
+        <div class="card-text">{{ job.note or "Paste a job description in the dashboard to compare skills." }}</div>
+        {% endif %}
+      </section>
+    </div>
+
+    <h2>Score breakdown</h2>
+    <table>
+      <thead>
+        <tr><th>Area</th><th>Points</th><th>Rules and points awarded</th></tr>
+      </thead>
+      <tbody>
+        {% for item in score.breakdown or [] %}
+        <tr>
+          <td><strong>{{ item.label }}</strong></td>
+          <td class="num">{{ item.score }} / {{ item.max }}</td>
+          <td>{{ item.note }}</td>
+        </tr>
+        {% endfor %}
+        <tr class="total-row">
+          <td>Total</td>
+          <td class="num">{{ total }} / 100</td>
+          <td>Rule-based checklist score. Not a prediction of hiring decisions.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Job description match</h2>
+    {% if job.provided %}
+      {% if job.method == "none" %}
+      <p>{{ job.note }}</p>
+      {% else %}
+      {% set kind = "key terms" if job.method == "keywords" else "skills" %}
+      <p><strong>{{ job.compatibility or 0 }}% compatible</strong> — {{ job.matched_count or 0 }} of {{ job.required_count or 0 }} recognized {{ kind }} in the job description appear in your resume.</p>
+      <h3>Matched {{ kind }}</h3>
+      {% if job.matching_skills %}
+      <div class="chips">{% for skill in job.matching_skills %}<span class="chip">{{ skill.name if skill is mapping else skill }}</span>{% endfor %}</div>
+      {% else %}
+      <p class="empty">None</p>
+      {% endif %}
+      <h3>Missing {{ kind }}</h3>
+      {% if job.missing_skills %}
+      <div class="chips">{% for skill in job.missing_skills %}<span class="chip">{{ skill.name if skill is mapping else skill }}</span>{% endfor %}</div>
+      {% else %}
+      <p class="empty">None — no recognized gaps found</p>
+      {% endif %}
+      {% if job.note %}<p class="subtitle">{{ job.note }}</p>{% endif %}
+      {% endif %}
+    {% else %}
+    <p>No job description was added. Paste a job description in the dashboard to see matched skills, missing skills, and a compatibility percentage.</p>
+    {% endif %}
+
+    <h2>Skills detected</h2>
+    {% set skills = analysis.skills or {} %}
+    <h3>Technical skills ({{ skills.technical_count or 0 }})</h3>
+    {% if skills.technical %}
+    <div class="chips">{% for skill in skills.technical %}<span class="chip">{{ skill.name }}</span>{% endfor %}</div>
+    {% else %}
+    <p class="empty">No recognized technical skills found.</p>
+    {% endif %}
+    <h3>Soft skills ({{ skills.soft_count or 0 }})</h3>
+    {% if skills.soft %}
+    <div class="chips">{% for skill in skills.soft %}<span class="chip">{{ skill.name }}</span>{% endfor %}</div>
+    {% else %}
+    <p class="empty">No recognized soft skills found.</p>
+    {% endif %}
+
+    <h2>Improvement suggestions</h2>
+    {% if analysis.suggestions %}
+      {% for item in analysis.suggestions %}
+      <div class="suggestion">
+        <div class="suggestion-head">
+          <h3 class="suggestion-title">{{ loop.index }}. {{ item.title }}</h3>
+          <span class="tag tag-{{ (item.priority or 'low')|lower }}">{{ item.priority or "Low" }}</span>
+          <span class="tag">{{ item.category }}</span>
+        </div>
+        <p>{{ item.detail }}</p>
+      </div>
+      {% endfor %}
+    {% else %}
+    <p class="empty">No suggestions were generated.</p>
+    {% endif %}
+
+    <h2>Resume details</h2>
+    {% set education = analysis.education or {} %}
+    <p><strong>Education:</strong> {{ (education.details or [])|join(", ") or "No education details detected." }}</p>
+    {% set certifications = analysis.certifications or {} %}
+    <p><strong>Certifications:</strong> {{ (certifications.entries or [])|join(", ") or "No certifications detected." }}</p>
+    {% set experience = analysis.experience or {} %}
+    {% if experience.entry_count %}
+    <p><strong>Experience:</strong> {{ experience.entry_count }} role(s); dated experience: {{ experience.duration_label or "0 months" }}. Titles: {{ (experience.titles or [])|join(", ") or "Role titles not clear." }}</p>
+    {% else %}
+    <p><strong>Experience:</strong> No clear experience section with roles or dates was detected.</p>
+    {% endif %}
+    {% set projects = analysis.projects or {} %}
+    {% if projects.count %}
+    <p><strong>Projects:</strong> {{ projects.count }} project(s) detected. Tools named: {{ (projects.tools_mentioned or [])|join(", ") or "none recognized" }}. Entries: {{ (projects.entries or [])|join("; ") or "Projects listed." }}</p>
+    {% else %}
+    <p><strong>Projects:</strong> No projects section detected.</p>
+    {% endif %}
+
+    <h2>Formatting and readability checks</h2>
+    <table>
+      <thead>
+        <tr><th>Check</th><th>Points</th><th>Result</th><th>Feedback</th></tr>
+      </thead>
+      <tbody>
+        {% for check in (analysis.formatting or {}).get("checks", []) %}
+        {% set status = check.status or "miss" %}
+        <tr>
+          <td><strong>{{ check.label }}</strong></td>
+          <td class="num">{{ check.score }} / {{ check.max }}</td>
+          <td class="{{ status }}">{{ {"pass": "PASS", "partial": "PARTIAL", "miss": "MISSING"}.get(status, "MISSING") }}</td>
+          <td>{{ check.detail }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div class="notice">
+      <strong>Important:</strong> {{ analysis.disclaimer or "This score uses fixed, rule-based checks on resume text. It is not a prediction of hiring decisions." }}
+    </div>
+
+    <h2>Extracted resume text</h2>
+    {% set extracted = analysis.extracted_text or "" %}
+    {% if extracted|length > 6000 %}
+    <p class="subtitle">The first 6,000 characters are shown below. The full text is available in the dashboard.</p>
+    <pre>{{ extracted[:6000] }}</pre>
+    {% else %}
+    <pre>{{ extracted }}</pre>
+    {% endif %}
+    {% endif %}
+  </main>
+</body>
+</html>
